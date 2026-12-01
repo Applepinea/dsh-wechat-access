@@ -1,0 +1,57 @@
+name: 问题反馈
+description: 报告一个 bug
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        反馈前请先确认：
+        - `wx status` 能正常返回，且 `connection: online`
+        - 面板能显示「已连接」
+        - 已重载过插件
+
+  - type: textarea
+    id: what
+    attributes:
+      label: 现象
+      description: 发生了什么？预期是什么？
+    validations:
+      required: true
+
+  - type: textarea
+    id: steps
+    attributes:
+      label: 复现步骤
+      placeholder: |
+        1. 打开面板...
+        2. 发一条...
+        3. 看到...
+    validations:
+      required: true
+
+  - type: input
+    id: plugin-version
+    attributes:
+      label: 插件版本
+      placeholder: 0.0.1
+    validations:
+      required: true
+
+  - type: input
+    id: wx-version
+    attributes:
+      label: agent-wechat 版本
+      description: 运行 `wx version` 的第二行
+      placeholder: Version 3.7.0
+
+  - type: input
+    id: dsh-version
+    attributes:
+      label: DSH 版本
+
+  - type: textarea
+    id: logs
+    attributes:
+      label: 日志
+      description: DSH 开发者工具 Console 里 `[dsh-wechat-access]` 开头的记录
+      render: shell

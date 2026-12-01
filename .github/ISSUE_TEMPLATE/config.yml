@@ -1,0 +1,5 @@
+blank_issues_enabled: true
+contact_links:
+  - name: agent-wechat 本身的问题
+    url: https://github.com/thisnick/agent-wechat/issues
+    about: 登录、收发、媒体相关的问题请提到上游仓库
