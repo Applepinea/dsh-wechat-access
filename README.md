@@ -34,9 +34,17 @@
 
 ### 第 1 步：把 agent-wechat 跑起来
 
-打开 agent-wechat 桌面端，或者用命令行：
+两种方式，任选其一：
+
+**方式 A：桌面端（推荐）**
+
+到 [agent-wechat Releases](https://github.com/thisnick/agent-wechat/releases)
+下载对应平台的安装包，装上后打开它。
+
+**方式 B：命令行**
 
 ```bash
+npm install -g --allow-scripts=@agent-wechat/cli @agent-wechat/cli
 wx serve                                   # 终端 1：守护进程，保持运行
 wx accounts create --alias me              # 终端 2：建一个账号槽位
 wx auth login                              # 扫码登录
@@ -86,7 +94,7 @@ dsh plugin add dsh-wechat-access
 或者从本地 tgz 安装：
 
 ```bash
-dsh plugin add ./dsh-wechat-access-0.0.1.tgz
+dsh plugin add ./dsh-wechat-access-0.0.2.tgz
 ```
 
 ### 第 4 步：在面板里填两样东西

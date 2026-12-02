@@ -1,3 +1,16 @@
+## 0.0.2
+
+### 改进
+
+- 首次配置屏新增「还没装 agent-wechat？先做这四步」引导卡，
+  直接给出 [Releases 下载入口](https://github.com/thisnick/agent-wechat/releases)
+  和 `wx tokens create` 完整命令。
+- 未连接屏新增 agent-wechat 下载入口。
+- README 补充桌面端 / 命令行两种安装方式。
+
+原 QQ 版的「插件自动下载 NapCat（约 118 MB）」逻辑已彻底移除：
+这个插件不会下载或启动任何客户端，需要用户自己先把 agent-wechat 跑起来。
+
 # 更新日志
 
 ## 0.0.1
