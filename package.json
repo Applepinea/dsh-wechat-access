@@ -1,6 +1,6 @@
 {
   "name": "dsh-wechat-access",
-  "version": "0.0.2",
+  "version": "0.0.3",
   "description": "DeepSeek Harness 的微信接入插件：基于 agent-wechat 守护进程，消息归档、表情包、虚拟人生、情感关系、长期记忆与群聊智能回复。",
   "type": "module",
   "main": "./index.mjs",

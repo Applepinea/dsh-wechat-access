@@ -175,3 +175,31 @@ test('SSE 帧解析：注释行被忽略，data 被解析', () => {
 test('SSE 帧解析：坏 JSON 被跳过而不是抛出', () => {
   assert.deepEqual(parseSseChunk('id: 1\ndata: {bad json'), []);
 });
+
+// ── 开箱默认拒绝 ──────────────────────────────────────────────────────────
+// 市场 PR 的审查意见：默认 all/all 意味着装上就会回应所有私聊和群聊，
+// 这必须在代码里被锁住，不能只靠面板文案。
+test('默认配置拒绝所有会话，白名单为空', async () => {
+  const { allowConversation, normalizeConfig, bootstrapConfig } = await import('../lib/config.mjs');
+  const raw = bootstrapConfig({});
+  raw.wechat.token = 'a'.repeat(64);
+  const cfg = normalizeConfig(raw, 'C:\\t\\c.json');
+  assert.equal(cfg.access.privateMode, 'allowlist');
+  assert.equal(cfg.access.groupMode, 'allowlist');
+  assert.deepEqual(cfg.access.privateIds, []);
+  assert.deepEqual(cfg.access.groupIds, []);
+  assert.equal(allowConversation(cfg, 'private', 'wxid_stranger', 'wxid_sender'), false);
+  assert.equal(allowConversation(cfg, 'group', '12345@chatroom', 'wxid_sender'), false);
+});
+
+test('把会话加进白名单后才放行', async () => {
+  const { allowConversation, normalizeConfig, bootstrapConfig } = await import('../lib/config.mjs');
+  const raw = bootstrapConfig({});
+  raw.wechat.token = 'a'.repeat(64);
+  const cfg = normalizeConfig(raw, 'C:\\t\\c.json');
+  cfg.access.privateIds = ['wxid_friend'];
+  cfg.access.groupIds = ['99999@chatroom'];
+  assert.equal(allowConversation(cfg, 'private', 'wxid_friend', 'wxid_sender'), true);
+  assert.equal(allowConversation(cfg, 'group', '99999@chatroom', 'wxid_sender'), true);
+});
+

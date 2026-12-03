@@ -10,8 +10,8 @@
     "resumeEvents": true
   },
   "access": {
-    "privateMode": "all",
-    "groupMode": "all",
+    "privateMode": "allowlist",
+    "groupMode": "allowlist",
     "privateIds": [],
     "groupIds": [],
     "blockedUsers": [],

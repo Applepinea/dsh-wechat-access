@@ -94,7 +94,7 @@ dsh plugin add dsh-wechat-access
 或者从本地 tgz 安装：
 
 ```bash
-dsh plugin add ./dsh-wechat-access-0.0.2.tgz
+dsh plugin add ./dsh-wechat-access-0.0.3.tgz
 ```
 
 ### 第 4 步：在面板里填两样东西
@@ -197,7 +197,36 @@ dsh plugin add ./dsh-wechat-access-0.0.2.tgz
 | `smart` | 按「像在跟人说话 + 提问 + 兴趣词」打分，够阈值才回 |
 | `all` | 每条都回 |
 
-默认 `off` 是刻意的：群里有别人，用你的身份说话风险比私聊大得多。要开自己开。
+### 访问控制：开箱默认拒绝
+
+**装好之后没有任何人会触发回复**，包括私聊和群聊。这是刻意的安全默认。
+
+```json
+{
+  "access": {
+    "privateMode": "allowlist",   // 默认
+    "groupMode": "allowlist",     // 默认
+    "privateIds": [],             // 空 = 不回应任何私聊
+    "groupIds": []                // 空 = 不回应任何群
+  }
+}
+```
+
+要在某个会话里启用，必须把这个人 / 这个群加进白名单：
+
+```json
+{
+  "access": {
+    "privateMode": "allowlist",
+    "privateIds": ["wxid_friend"],
+    "groupMode": "allowlist",
+    "groupIds": ["12345678@chatroom"]
+  }
+}
+```
+
+`reply.group` 控制「群里**什么时候**回」，`access` 控制「**对谁**回」——
+两道门都过了才会真的回复。想完全关掉某一类会话，把对应 mode 设成 `disabled`。
 
 ---
 
