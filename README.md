@@ -232,13 +232,14 @@ dsh plugin add ./dsh-wechat-access-0.0.3.tgz
 
 ## 五、工具清单
 
-28 个，全部以 `wx_` 开头。
+29 个，全部以 `wx_` 开头。
 
 | 类别 | 工具 |
 | --- | --- |
 | 状态 | `wx_status` |
 | 读 | `wx_list_contacts` `wx_list_conversations` `wx_read_history` `wx_search_messages` `wx_get_message` `wx_get_user_info` `wx_get_avatar` `wx_get_group_members` `wx_group_member_info` |
 | 发 | `wx_send_message` `wx_send_image` `wx_generate_image` `wx_meme_send` |
+| 主动 | `wx_schedule_proactive` |
 | 其它 | `wx_recall_message` `wx_meme_search` `wx_meme_collect` |
 | 内在 | `wx_emotion_status` `wx_emotion_adjust` `wx_memory_status` `wx_memory_save` `wx_endocrine` `wx_life_status` `wx_life_generate` |
 | 外部 | `wx_web_search` `wx_web_extract` `wx_web_batch` `wx_steam_status` |

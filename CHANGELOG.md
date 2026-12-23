@@ -1,3 +1,55 @@
+## 0.0.6
+
+### 发布前审查修复
+
+- **`wx_recall_message` 一调用就崩**：工具调用的是不存在的 `runtime.recallMessage`（应为
+  `runtime.recall(messageId, requestId, signal)`）。已按原 QQ 版语义补齐：先走 `access.target()`
+  限定会话，只允许撤回本账号在该会话发出的、已归档的消息，并校验 120 秒撤回窗口。
+- **主动预约的 ping 永远不被消费**：runtime 调用了不存在的 `proactiveScheduler.consumePing`
+  （应为 `consume`），可选链把错误静默吞掉，到期的 `reminder` 可能反复触发。已修正两处。
+- **发送成功后退避永不清零**：runtime 调用了不存在的 `clearBackoff`；已改为
+  `await proactiveScheduler.recordSent(targetKey)`（它同时清 `skipCount` 与 `backoffUntil`）。
+- **面板「未闭环话题」的「完结」按钮 500**：ui 路由调用了不存在的 `store.markDone`，
+  已改为 `store.markStatus(id, 'resolved')`。
+- **`stop()` 漏了三个新 store 的 flush**：补上 `recentState` / `followups` / `proactiveScheduler` 的 flush。
+- **权限回归**：`wx_memory_status` / `wx_steam_status` 被放进 `SELF_SCOPED` 后，
+  非管理员会话可通过 `peer_id` 查任意人的记忆 / Steam；`wx_read_history` / `wx_search_messages`
+  也没有把 `peer_id` 锁在当前会话。现在四者都会经 `access.target()`（或等价校验）限制非管理员只能访问当前会话。
+- 提示词里提到的 `your_recent_state` 字段名与微信实际注入的「近期小状态」段落不一致，已统一措辞。
+- README 工具数由 28 更新为 29（新增 `wx_schedule_proactive`）。
+
+### 修复（全面审查）
+
+- **P0 `AccessControl` 接口补全**：补上 `bind(agent, info)`（`WeakMap` + 安全写回 `agent.origin`）、实例方法 `originOf(agent)` 和 `isOwner(origin)`，修复建会话（`recordFor`）、`status()`、`wx_emotion_status`、`wx_memory_status`、`wx_memory_save` 抛 `TypeError` 崩溃的问题。
+- **P1 权限清单与工具注册 100% 对齐**：移除 `MANAGER_ONLY_TOOLS` 里 7 个已删的 QQ 残留工具，补齐 `wx_emotion_status`、`wx_life_status`、`wx_meme_collect`、`wx_meme_search`、`wx_meme_send`、`wx_memory_status`、`wx_steam_status`。
+- **P1 工具发送路径记账**：`reply()` 在 `sentViaTools` 分支不再提前 `return`，改用 `sentTextFromEvents` 继续完成情感、记忆和动态提取记账（仍不重复发送正文）。
+- **P1 场景旁白过滤补齐最后两个漏口**：`#retryOnRepeat` 返回值与 `send()` 入口均补上 `stripModelBoilerplate` 兜底，剥空后跳过发送。
+- **P1 主动消息上下文优化**：`#tickProactiveInner` 注入 `your_recent_state` 近期小状态，并在 `sharedAgent` 模式下跳过重复的最近聊天摘要。
+- **P1 面板活人感列表**：`lib/client.js` 新增「近期小状态」与「未闭环话题」实时列表，支持「完结」与「删除」按钮直连 `/recent-state`、`/followups`。
+- **P2 清理与健壮性**：清理 `lib/startup.mjs` 中 NapCat/QQ 残留命名与 `this.qzoneProactive = null`；`lib/wechat-events.mjs` 游标写入增加 Windows `EPERM`/`EBUSY` 退避重试。
+- **回归测试**：新增 `tests/audit.test.mjs`，覆盖全部 P0/P1/P2 修复与工具注册一致性校验。
+
+## 0.0.5
+
+### 新增（同步自 dsh-qq-access 1.7.0）
+
+- **活人感三件套**：引入 `lib/recent-state.mjs`（近期小状态）、`lib/followups.mjs`（未闭环话题，含 `detail` 落盘与注入）、`lib/proactive-scheduler.mjs`（主动消息调度、跳过退避、`PROACTIVE_DENSITY_PRESETS` 与 `parseScheduleTime`）。
+- **智能主动消息与预约工具**：新增 `wx_schedule_proactive` 工具（`plan` / `reminder` / `await_reply`）；支持「随机窗口 / 模型自主决定」双开关、主动密度预设（克制/适中/积极/自定义）、静默保底唤醒（避开 `00:00–07:30` 与睡觉时段）以及 `[SKIP:原因]` 指数退避；`reminder` 绕过最小间隔，真实入站消息仅取消 `await_reply`。
+- **模型自主不回复**：新增 `parseNoReply`，普通回复输出 `[NO_REPLY]` / `[NO_REPLY:原因]` 时安静收尾并写入 `replySettled`（`no-reply`）。
+- **后台动态提取**：新增 `recordTurnDynamics()`，每轮回复后自动提取 `recentUpdates`、`followups`（群聊按群号归属）和 `nextPing`。
+- **控制面板与接口**：`ui.mjs` 与 `client.js` 新增上述开关、预设、静默保底输入框，以及 `/recent-state`、`/followups` 接口。
+- **周更联动**：`virtual-life-generate.mjs` 支持周计划生成时读写 `recentUpdates`。
+
+### 修复
+
+- **场景旁白过滤**（同步自 `dsh-qq-access` 1.6.8）：`lib/util.mjs` 补齐 `stripSceneAsides()`，防止整行括号旁白漏发。
+- **归档/拦截会话失联**（同步自 `dsh-qq-access` Issue #5 修复）：`turn/end` 为 `blocked` 时记录警告日志、移除旧句柄，下次自动新建临时会话以免永久失联。
+
+### 未同步项（QQ 专属）
+
+- OneBot 11 拍一拍 `normalizePoke`、群聊 `@` 段空格、NapCat / QQ 空间相关改动。
+- 安全默认值不变：`access.privateMode` 与 `access.groupMode` 仍默认为 `allowlist` 且白名单为空。
+
 ## 0.0.4
 
 ### 修复（同步自 dsh-qq-access 1.6.1 ~ 1.6.4）
