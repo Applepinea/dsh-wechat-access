@@ -203,3 +203,41 @@ test('把会话加进白名单后才放行', async () => {
   assert.equal(allowConversation(cfg, 'group', '99999@chatroom', 'wxid_sender'), true);
 });
 
+// ── 轮询配置归一 ────────────────────────────────────────────────────────
+test('配置 poll：缺省开启，默认 60 秒', async () => {
+  const { normalizeConfig, bootstrapConfig } = await import('../lib/config.mjs');
+  const raw = bootstrapConfig({});
+  raw.wechat.token = 'a'.repeat(64);
+  const cfg = normalizeConfig(raw, 'C:\\t\\c.json');
+  assert.deepEqual(cfg.poll, { enabled: true, intervalMs: 60_000 });
+});
+
+test('配置 poll：显式值原样归一，未使用的 count 不进入结果', async () => {
+  const { normalizeConfig, bootstrapConfig } = await import('../lib/config.mjs');
+  const raw = bootstrapConfig({});
+  raw.wechat.token = 'a'.repeat(64);
+  raw.poll = { enabled: false, intervalMs: 15_000, count: 3 };
+  const cfg = normalizeConfig(raw, 'C:\\t\\c.json');
+  assert.deepEqual(cfg.poll, { enabled: false, intervalMs: 15_000 });
+  raw.poll = { enabled: true, intervalMs: 3_600_000 };
+  assert.deepEqual(normalizeConfig(raw, 'C:\\t\\c.json').poll, { enabled: true, intervalMs: 3_600_000 });
+});
+
+test('配置 poll：非法 enabled / intervalMs 被拒绝', async () => {
+  const { normalizeConfig, bootstrapConfig } = await import('../lib/config.mjs');
+  const raw = () => {
+    const value = bootstrapConfig({});
+    value.wechat.token = 'a'.repeat(64);
+    return value;
+  };
+  for (const enabled of ['true', 1, {}, []]) {
+    const config = raw();
+    config.poll = { enabled };
+    assert.throws(() => normalizeConfig(config, 'C:\\t\\c.json'), /poll\.enabled 必须为布尔值/);
+  }
+  for (const intervalMs of ['60000', 60_000.5, 14_999, 3_600_001, null]) {
+    const config = raw();
+    config.poll = { intervalMs };
+    assert.throws(() => normalizeConfig(config, 'C:\\t\\c.json'), /轮询间隔必须是 15000–3600000 的整数/);
+  }
+});
