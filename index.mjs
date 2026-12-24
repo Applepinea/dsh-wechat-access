@@ -23,7 +23,10 @@ export async function apply(ctx, config = {}) {
     if (error?.code !== 'ENOENT') throw error;
     logger.warn?.('[dsh-wechat-access] 还没有配置文件：' + configPath + '。面板已打开，请在页面顶部生成配置，然后重载插件。');
     const disposeUi = registerUi(ctx, null, configPath);
-    ctx.on('dispose', async () => { try { await disposeUi?.(); } catch (disposeError) { noteLog('dispose ui (bootstrap) failed: ' + String(disposeError?.stack ?? disposeError).slice(0, 2000)); } });
+    ctx.effect(() => async () => {
+      try { await disposeUi?.(); }
+      catch (disposeError) { noteLog('dispose ui (bootstrap) failed: ' + String(disposeError?.stack ?? disposeError).slice(0, 2000)); }
+    }, 'wechat-access: ui (bootstrap)');
     return;
   }
 
@@ -65,7 +68,10 @@ export async function apply(ctx, config = {}) {
 
   // 销毁必须每一步都有超时：一个卡住的 dispose 会让 fiber 永远 inactive，
   // 之后每次回复都报 "cannot get required service ... in inactive context"。
-  ctx.on('dispose', async () => {
+  // Cordis 的插件停用走 fiber effect，不会触发名为 'dispose' 的事件（`ctx.on('dispose')`
+  // 只是挂了一个永不触发的监听）。HMR 原地重载时旧插件不释放路由与数据目录锁，
+  // 新实例注册同一路径就会因重复路由失败、锁也拿不到，只能回退旧代码甚至等重启。
+  ctx.effect(() => async () => {
     const step = async (label, run, timeoutMs = 8000) => {
       try {
         await Promise.race([
@@ -78,7 +84,7 @@ export async function apply(ctx, config = {}) {
     };
     await step('ui', () => disposeUi?.());
     await step('runtime', () => runtime.stop());
-  });
+  }, 'wechat-access: dispose');
 
   const disposers = [];
 
